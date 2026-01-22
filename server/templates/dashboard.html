@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetGuard Pro - Dashboard</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fas fa-shield-alt"></i>
+            <h1>NetGuard Pro</h1>
+        </div>
+        
+        <nav class="nav-menu">
+            <a href="#dashboard" class="nav-item active" onclick="showSection('dashboard')">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#agents" class="nav-item" onclick="showSection('agents')">
+                <i class="fas fa-robot"></i>
+                <span>Agents</span>
+            </a>
+            <a href="#alerts" class="nav-item" onclick="showSection('alerts')">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Alertes</span>
+                <span class="badge" id="unresolved-count">0</span>
+            </a>
+            <a href="#traffic" class="nav-item" onclick="showSection('traffic')">
+                <i class="fas fa-network-wired"></i>
+                <span>Trafic</span>
+            </a>
+            <a href="#settings" class="nav-item" onclick="showSection('settings')">
+                <i class="fas fa-cog"></i>
+                <span>Paramètres</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="status-indicator">
+                <span class="status-dot" id="system-status"></span>
+                <span id="status-text">Système actif</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h2 id="page-title">Dashboard</h2>
+                <p id="page-subtitle">Vue d'ensemble de la sécurité réseau</p>
+            </div>
+            <div class="header-right">
+                <button class="btn-icon" onclick="refreshData()" title="Actualiser">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                <button class="btn-icon" onclick="toggleNotifications()" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                </button>
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="content-section active">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stat-agents">0</h3>
+                        <p>Agents actifs</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stat-alerts">0</h3>
+                        <p>Alertes non résolues</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stat-traffic">0</h3>
+                        <p>Paquets (24h)</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stat-connections">0</h3>
+                        <p>Connexions socket</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3>Alertes récentes</h3>
+                        <select id="alert-filter" onchange="filterAlerts()">
+                            <option value="all">Toutes</option>
+                            <option value="critical">Critiques</option>
+                            <option value="high">Hautes</option>
+                            <option value="medium">Moyennes</option>
+                        </select>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="alerts-chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3>Trafic par protocole</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="protocol-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Alerts Table -->
+            <div class="table-card">
+                <div class="card-header">
+                    <h3>Alertes récentes</h3>
+                    <button class="btn-primary" onclick="showSection('alerts')">
+                        Voir tout
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="recent-alerts-container">
+                        <div class="loading">Chargement...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Agents Section -->
+        <section id="agents-section" class="content-section">
+            <div class="section-header">
+                <div>
+                    <h3>Agents de supervision</h3>
+                    <p>Gestion des agents déployés sur le réseau</p>
+                </div>
+                <button class="btn-primary" onclick="openRegisterAgentModal()">
+                    <i class="fas fa-plus"></i> Nouvel agent
+                </button>
+            </div>
+            
+            <div class="table-card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Adresse IP</th>
+                            <th>Statut</th>
+                            <th>Dernier heartbeat</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="agents-table-body">
+                        <tr>
+                            <td colspan="6" class="loading">Chargement...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Alerts Section -->
+        <section id="alerts-section" class="content-section">
+            <div class="section-header">
+                <div>
+                    <h3>Alertes de sécurité</h3>
+                    <p>Toutes les alertes détectées par le système</p>
+                </div>
+                <div class="filters">
+                    <select id="severity-filter" onchange="loadAlerts()">
+                        <option value="">Toutes les sévérités</option>
+                        <option value="critical">Critiques</option>
+                        <option value="high">Hautes</option>
+                        <option value="medium">Moyennes</option>
+                        <option value="low">Basses</option>
+                    </select>
+                    <select id="resolved-filter" onchange="loadAlerts()">
+                        <option value="false">Non résolues</option>
+                        <option value="">Toutes</option>
+                        <option value="true">Résolues</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="alerts-container">
+                <div class="loading">Chargement...</div>
+            </div>
+        </section>
+
+        <!-- Traffic Section -->
+        <section id="traffic-section" class="content-section">
+            <div class="section-header">
+                <div>
+                    <h3>Analyse du trafic</h3>
+                    <p>Trafic réseau capturé en temps réel</p>
+                </div>
+                <button class="btn-primary" onclick="exportTraffic()">
+                    <i class="fas fa-download"></i> Exporter
+                </button>
+            </div>
+            
+            <div class="table-card">
+                <div class="table-controls">
+                    <input type="text" id="traffic-search" placeholder="Rechercher (IP, port...)" onkeyup="filterTraffic()">
+                    <select id="protocol-filter" onchange="filterTraffic()">
+                        <option value="">Tous les protocoles</option>
+                        <option value="TCP">TCP</option>
+                        <option value="UDP">UDP</option>
+                        <option value="ICMP">ICMP</option>
+                    </select>
+                </div>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Agent</th>
+                            <th>IP Source</th>
+                            <th>IP Dest</th>
+                            <th>Protocole</th>
+                            <th>Port Dest</th>
+                            <th>Taille</th>
+                        </tr>
+                    </thead>
+                    <tbody id="traffic-table-body">
+                        <tr>
+                            <td colspan="7" class="loading">Chargement...</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="pagination" id="traffic-pagination"></div>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings-section" class="content-section">
+            <div class="section-header">
+                <h3>Paramètres</h3>
+                <p>Configuration du système</p>
+            </div>
+            
+            <div class="settings-grid">
+                <!-- Notifications Settings -->
+                <div class="settings-card">
+                    <h4><i class="fas fa-envelope"></i> Notifications Email</h4>
+                    <div class="form-group">
+                        <label>Serveur SMTP</label>
+                        <input type="text" id="smtp-host" placeholder="smtp.gmail.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Port</label>
+                        <input type="number" id="smtp-port" placeholder="587">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="smtp-email" placeholder="votre@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Mot de passe</label>
+                        <input type="password" id="smtp-password" placeholder="Mot de passe d'application">
+                    </div>
+                    <div class="form-group">
+                        <label>Destinataires (séparés par des virgules)</label>
+                        <input type="text" id="smtp-recipients" placeholder="admin@example.com, security@example.com">
+                    </div>
+                    <button class="btn-primary" onclick="saveNotificationSettings()">
+                        Enregistrer
+                    </button>
+                    <button class="btn-secondary" onclick="testNotifications()">
+                        Envoyer un test
+                    </button>
+                </div>
+                
+                <!-- Detection Settings -->
+                <div class="settings-card">
+                    <h4><i class="fas fa-search"></i> Seuils de détection</h4>
+                    <div class="form-group">
+                        <label>Port Scan - Seuil</label>
+                        <input type="number" id="port-scan-threshold" value="10" min="1">
+                        <small>Nombre de ports à scanner pour déclencher une alerte</small>
+                    </div>
+                    <div class="form-group">
+                        <label>SYN Flood - Seuil</label>
+                        <input type="number" id="syn-flood-threshold" value="100" min="1">
+                        <small>Nombre de paquets SYN pour déclencher une alerte</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Fenêtre temporelle (secondes)</label>
+                        <input type="number" id="time-window" value="60" min="1">
+                    </div>
+                    <button class="btn-primary" onclick="saveDetectionSettings()">
+                        Enregistrer
+                    </button>
+                </div>
+                
+                <!-- System Info -->
+                <div class="settings-card">
+                    <h4><i class="fas fa-info-circle"></i> Informations système</h4>
+                    <div class="info-item">
+                        <span>Version:</span>
+                        <strong>NetGuard Pro v1.0.0</strong>
+                    </div>
+                    <div class="info-item">
+                        <span>Serveur Socket:</span>
+                        <strong id="socket-status">-</strong>
+                    </div>
+                    <div class="info-item">
+                        <span>Base de données:</span>
+                        <strong id="db-status">-</strong>
+                    </div>
+                    <div class="info-item">
+                        <span>Uptime:</span>
+                        <strong id="system-uptime">-</strong>
+                    </div>
+                    <button class="btn-secondary" onclick="checkSystemHealth()">
+                        Vérifier l'état
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerte NetGuard Pro</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            padding: 30px 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        .header.critical {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        }
+        
+        .header.high {
+            background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+        }
+        
+        .header.medium {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        
+        .header.low {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .header .alert-type {
+            margin: 10px 0 0 0;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px 20px;
+        }
+        
+        .alert-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+        
+        .badge-critical {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        
+        .badge-high {
+            background: #fff7ed;
+            color: #ea580c;
+            border: 1px solid #fed7aa;
+        }
+        
+        .badge-medium {
+            background: #fffbeb;
+            color: #f59e0b;
+            border: 1px solid #fde68a;
+        }
+        
+        .badge-low {
+            background: #eff6ff;
+            color: #3b82f6;
+            border: 1px solid #bfdbfe;
+        }
+        
+        .info-section {
+            margin: 20px 0;
+        }
+        
+        .info-section h2 {
+            font-size: 16px;
+            color: #111827;
+            margin: 0 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        
+        .info-grid {
+            display: table;
+            width: 100%;
+            margin: 10px 0;
+        }
+        
+        .info-row {
+            display: table-row;
+        }
+        
+        .info-label {
+            display: table-cell;
+            padding: 8px 15px 8px 0;
+            font-weight: 600;
+            color: #6b7280;
+            width: 35%;
+            vertical-align: top;
+        }
+        
+        .info-value {
+            display: table-cell;
+            padding: 8px 0;
+            color: #111827;
+            vertical-align: top;
+        }
+        
+        .description {
+            background: #f9fafb;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .recommendations {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .recommendations h3 {
+            margin: 0 0 15px 0;
+            color: #065f46;
+            font-size: 16px;
+        }
+        
+        .recommendations ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        
+        .recommendations li {
+            margin: 8px 0;
+            color: #047857;
+        }
+        
+        .details-table {
+            width: 100%;
+            margin: 15px 0;
+            border-collapse: collapse;
+        }
+        
+        .details-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .details-table td:first-child {
+            font-weight: 600;
+            color: #6b7280;
+            width: 40%;
+        }
+        
+        .footer {
+            background: #f9fafb;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .footer p {
+            margin: 5px 0;
+            font-size: 13px;
+            color: #6b7280;
+        }
+        
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #3b82f6;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+        
+        .timestamp {
+            font-size: 13px;
+            color: #9ca3af;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <!-- En-tête avec sévérité -->
+        <div class="header {{ alert.severity }}">
+            <h1>
+                {% if alert.severity == 'critical' %}🚨{% elif alert.severity == 'high' %}⚠️{% elif alert.severity == 'medium' %}⚡{% else %}ℹ️{% endif %}
+                Alerte de Sécurité
+            </h1>
+            <p class="alert-type">{{ alert.alert_type | upper | replace('_', ' ') }}</p>
+        </div>
+        
+        <!-- Contenu principal -->
+        <div class="content">
+            <!-- Badge de sévérité -->
+            <span class="alert-badge badge-{{ alert.severity }}">
+                Sévérité : {{ alert.severity | upper }}
+            </span>
+            
+            <!-- Description -->
+            <div class="description">
+                <strong>Description :</strong><br>
+                {{ alert.description }}
+            </div>
+            
+            <!-- Informations principales -->
+            <div class="info-section">
+                <h2>Informations de l'alerte</h2>
+                <div class="info-grid">
+                    <div class="info-row">
+                        <div class="info-label">Agent ID :</div>
+                        <div class="info-value">{{ alert.agent_id }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">IP Source :</div>
+                        <div class="info-value"><code>{{ alert.source_ip }}</code></div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Date/Heure :</div>
+                        <div class="info-value">{{ timestamp }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Détails supplémentaires -->
+            {% if alert.details %}
+            <div class="info-section">
+                <h2>Détails techniques</h2>
+                <table class="details-table">
+                    {% for key, value in alert.details.items() %}
+                    <tr>
+                        <td>{{ key | replace('_', ' ') | title }} :</td>
+                        <td>{{ value }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            {% endif %}
+            
+            <!-- Recommandations -->
+            {% if include_recommendations %}
+            <div class="recommendations">
+                <h3>📋 Recommandations</h3>
+                <ul>
+                    {% if alert.alert_type == 'port_scan' %}
+                    <li>Bloquer l'IP source avec un firewall</li>
+                    <li>Vérifier les logs pour d'autres activités suspectes</li>
+                    <li>Renforcer les règles de pare-feu</li>
+                    <li>Considérer l'utilisation d'un système IDS/IPS</li>
+                    <li>Notifier l'équipe de sécurité</li>
+                    {% elif alert.alert_type == 'syn_flood' %}
+                    <li>Activer la protection SYN cookies sur le serveur</li>
+                    <li>Augmenter la taille de la file d'attente TCP</li>
+                    <li>Utiliser un service anti-DDoS (CloudFlare, AWS Shield)</li>
+                    <li>Bloquer l'IP source si possible</li>
+                    <li>Contacter votre fournisseur d'accès si l'attaque persiste</li>
+                    {% else %}
+                    <li>Vérifier les logs système pour plus d'informations</li>
+                    <li>Analyser l'activité réseau récente</li>
+                    <li>Consulter l'équipe de sécurité si nécessaire</li>
+                    <li>Documenter l'incident</li>
+                    {% endif %}
+                </ul>
+            </div>
+            {% endif %}
+            
+            <!-- Bouton d'action -->
+            <div style="text-align: center;">
+                <a href="#" class="button">Voir le Dashboard</a>
+            </div>
+            
+            <div class="timestamp">
+                <em>Cet email a été généré automatiquement par NetGuard Pro</em>
+            </div>
+        </div>
+        
+        <!-- Pied de page -->
+        <div class="footer">
+            <p><strong>NetGuard Pro</strong> - Système de détection d'intrusions</p>
+            <p>Pour désactiver ces notifications, contactez votre administrateur système</p>
+        </div>
+    </div>
+</body>
+</html>

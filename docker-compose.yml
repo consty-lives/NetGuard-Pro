@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  netguard-server:
+    build:
+    ports:
+      - "8000:8000"
+      - "9000:9000"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    environement:
+      - DATABASE_URL=sqlite:/// ./data/netguard.db
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_USERNAME=${SMTP_USERNAME}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - SMTP_RECIPIENTS=${SMTP_RECIPIENTS}
+    restart: unless-stopped
